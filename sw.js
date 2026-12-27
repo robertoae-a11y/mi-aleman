@@ -1,5 +1,5 @@
 /* Offline-Speicher. Bei jeder Änderung an der App die Nummer erhöhen. */
-var VERSION = 'aleman-1';
+var VERSION = 'aleman-2';
 var FILES = ['./', 'index.html', 'style.css', 'manifest.webmanifest',
   'data/base.js', 'data/cards-0.js', 'data/cards-a.js', 'data/cards-b.js', 'data/cards-c.js', 'data/cards-d.js', 'data/cards-e.js',
   'data/cloze-0.js', 'data/cloze-f.js', 'data/dialogs-f.js',
