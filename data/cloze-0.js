@@ -1,0 +1,21 @@
+/* Lückensätze. {0}, {1} ... sind Lücken; in "g" steht immer die richtige Lösung zuerst. */
+window.CLOZE.push(
+  { id: 'z01', s: 'Haben Sie letzte Nacht gut {0}?', g: [['geschlafen', 'gekocht', 'gefrühstückt', 'geduscht']], es: '¿Durmió bien anoche?', why: '«Letzte Nacht» es anoche; el participio de «schlafen» es «geschlafen».' },
+  { id: 'z02', s: 'Haben Sie Ihre {0} schon mit etwas Wasser eingenommen?', g: [['Tabletten', 'Brille', 'Schuhe', 'Jacke']], es: '¿Ya tomó sus pastillas con un poco de agua?', why: '«Einnehmen» se usa para tomar medicamentos.' },
+  { id: 'z03', s: 'Ich helfe {0} Bewohnerin beim Anziehen.', g: [['der', 'die', 'das', 'dem']], es: 'Ayudo a la residente a vestirse.', why: '«Helfen» siempre va con dativo: die Bewohnerin → der Bewohnerin.' },
+  { id: 'z04', s: 'Der Rollator steht neben {0} Bett.', g: [['dem', 'den', 'das', 'der']], es: 'El andador está al lado de la cama.', why: '¿Dónde está? (wo?) → dativo: das Bett → dem Bett.' },
+  { id: 'z05', s: 'Ich stelle den Becher auf {0} Tisch.', g: [['den', 'dem', 'der', 'das']], es: 'Pongo el vaso sobre la mesa.', why: '¿Hacia dónde? (wohin?) → acusativo: der Tisch → den Tisch.' },
+  { id: 'z06', s: 'Wir warten {0} die Ärztin.', g: [['auf', 'an', 'mit', 'zu']], es: 'Esperamos a la doctora.', why: 'El verbo es «warten auf» + acusativo.' },
+  { id: 'z07', s: 'Bitte halten Sie sich am Geländer {0}.', g: [['fest', 'ab', 'zu', 'mit']], es: 'Agárrese del pasamanos, por favor.', why: '«Sich festhalten» es un verbo separable: la parte «fest» va al final.' },
+  { id: 'z08', s: 'Die Salbe wird zweimal {0} aufgetragen.', g: [['täglich', 'gestern', 'damals', 'niemals']], es: 'La pomada se aplica dos veces al día.', why: '«Zweimal täglich» = dos veces al día.' },
+  { id: 'z09', s: 'Können Sie {0} bitte sagen, wo {1} Ihnen wehtut?', g: [['mir', 'mich', 'mein', 'ich'], ['es', 'sich', 'ihn', 'uns']], es: '¿Me puede decir dónde le duele, por favor?', why: '«Sagen» lleva dativo (mir). «Es tut weh» necesita el sujeto «es».' },
+  { id: 'z10', s: 'Die Bewohnerin hat heute wenig getrunken, {0} bieten wir ihr öfter etwas an.', g: [['deshalb', 'obwohl', 'weil', 'dass']], es: 'La residente bebió poco hoy, por eso le ofrecemos algo más a menudo.', why: '«Deshalb» expresa la consecuencia, y el verbo va justo después.' },
+  { id: 'z11', s: 'Er ist gestürzt, {0} der Boden nass war.', g: [['weil', 'deshalb', 'denn', 'trotzdem']], es: 'Se cayó porque el piso estaba mojado.', why: 'Con «weil» el verbo va al final. Con «denn» iría en segunda posición.' },
+  { id: 'z12', s: 'Die Wunde {0} gut verheilt, darum {1} wir den Verband heute entfernt.', g: [['ist', 'hat', 'haben', 'sind'], ['haben', 'sind', 'ist', 'hat']], es: 'La herida sanó bien, por eso hoy quitamos el vendaje.', why: '«Verheilen» (cambio de estado) forma el perfecto con «sein»; «entfernen», con «haben».' },
+  { id: 'z13', s: 'Soll ich {0} die Haare kämmen?', g: [['Ihnen', 'Sie', 'Ihre', 'sich']], es: '¿Quiere que le peine el cabello?', why: '¿A quién? → dativo: Sie → Ihnen.' },
+  { id: 'z14', s: 'Möchten Sie {0} ans Fenster setzen oder {1} im Bett bleiben?', g: [['sich', 'Ihnen', 'ihm', 'Ihr'], ['lieber', 'sehr', 'viel', 'mehr']], es: '¿Quiere sentarse junto a la ventana o prefiere quedarse en la cama?', why: '«Sich setzen» es reflexivo. «Lieber» expresa preferencia.' },
+  { id: 'z15', s: 'In der Nacht ist {0} Besonderes passiert.', g: [['nichts', 'niemand', 'nie', 'kein']], es: 'Durante la noche no pasó nada especial.', why: '«Nichts» + adjetivo con mayúscula y -es: nichts Besonderes.' },
+  { id: 'z16', s: '{0} ich jung war, haben wir am Sonntag immer zusammen gegessen.', g: [['Als', 'Wann', 'Ob', 'Dann']], es: 'Cuando yo era joven, siempre comíamos juntos los domingos.', why: 'Para una etapa única del pasado se usa «als», no «wenn» ni «wann».' },
+  { id: 'z17', s: 'Bei {0} Wetter bleiben wir lieber drinnen.', g: [['diesem', 'dieses', 'dieser', 'diesen']], es: 'Con este clima mejor nos quedamos adentro.', why: '«Bei» siempre va con dativo: das Wetter → diesem Wetter.' },
+  { id: 'z18', s: 'Ich {0} Ihnen {1} Tee und {2} Medikamente.', g: [['bringe', 'bringt', 'bringst', 'bringen'], ['den', 'der', 'dem', 'das'], ['die', 'der', 'dem', 'das']], es: 'Le traigo el té y los medicamentos.', why: 'Lo que se trae va en acusativo: der Tee → den Tee; die Medikamente no cambia.' }
+);
