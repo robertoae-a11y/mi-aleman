@@ -171,7 +171,7 @@ var App = (function () {
       '<section class="panel"><h2>Voz</h2>' + line('auto', 'Leer en voz alta automáticamente', sel('auto', [[true, 'Sí'], [false, 'No']], s.auto)) + line('rate', 'Velocidad', sel('rate', [[0.7, 'Lenta'], [0.9, 'Normal'], [1.05, 'Rápida']], s.rate)) + line('voiceDe', 'Voz alemana', voiceSel('voiceDe', 'de')) + line('voiceEs', 'Voz en español', voiceSel('voiceEs', 'es')) +
       '<p class="fine">' + (swiss ? 'Este aparato ofrece una voz de Suiza (de-CH), pero habla alemán estándar, no dialecto.' : 'Este aparato no tiene voz suiza.') + ' Para el dialecto se usan grabaciones propias.</p></section>' +
       '<section class="panel"><h2>Apariencia</h2>' + line('theme', 'Colores', sel('theme', [['auto', 'Como el iPad'], ['light', 'Claro'], ['dark', 'Oscuro']], s.theme)) + '</section>' +
-      '<section class="panel"><h2>Copia de seguridad</h2><p>Todo se guarda solo en este aparato. ' + (S.lastBackup ? 'Última copia: ' + new Date(S.lastBackup).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : 'Todavía no hiciste ninguna copia.') + '</p><div class="row wrap">' + btn('backup', 'Hacer copia', 'btn', 'file') + '<label class="btn soft"><span>Restaurar una copia</span><input type="file" id="restore"></label></div></section>';
+      '<section class="panel"><h2>Copia de seguridad</h2><p>Todo se guarda solo en este aparato. ' + (S.lastBackup ? 'Última copia: ' + new Date(S.lastBackup).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : 'Todavía no hiciste ninguna copia.') + '</p><div class="row wrap">' + btn('backup', 'Hacer copia', 'btn', 'file') + '<label class="btn soft"><span>Restaurar una copia</span><input type="file" id="restore"></label></div></section><p class="muted">Versión 2</p>';
   }
   function applyTheme() {
     var t = S.set.theme, dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -225,11 +225,12 @@ var App = (function () {
     else if (T.open && /^[1-4]$/.test(e.key)) rate(+e.key);
   });
   /* Nach längerer Pause (neuer Tag) die Startseite auffrischen */
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && view === 'home' && !T && !$('#layer').innerHTML && !document.body.classList.contains('fullscreen')) go('home'); });
+  document.addEventListener('visibilitychange', function () { if (ready && !document.hidden && view === 'home' && !T && !$('#layer').innerHTML && !document.body.classList.contains('fullscreen')) go('home'); });
 
+  var ready = false;
   function init() {
     DB.open().then(loadState).then(function () {
-      Deck.build(); applyTheme(); go('home');
+      Deck.build(); applyTheme(); ready = true; go('home');
       matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
       if (window.speechSynthesis) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function () { if (view === 'settings' && !$('#layer').innerHTML && document.activeElement.tagName !== 'SELECT') go('settings'); }; }
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist();

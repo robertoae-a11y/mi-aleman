@@ -16,7 +16,7 @@ var Sound = (function () {
     var vs = voices(lang), want = lang === 'de' ? S.set.voiceDe : S.set.voiceEs;
     return vs.filter(function (v) { return v.voiceURI === want; })[0] || vs.sort(function (a, b) { return score(a, lang) - score(b, lang); })[0] || null;
   }
-  function stop() { token++; if (synth && (synth.speaking || synth.pending)) synth.cancel(); player.pause(); }
+  function stop() { token++; if (synth && (synth.speaking || synth.pending)) synth.cancel(); player.pause(); if (node) { try { node.stop(); } catch (e) {} node = null; } }
   function say(text, lang) {
     stop(); var my = token;
     return new Promise(function (ok) {
@@ -29,13 +29,40 @@ var Sound = (function () {
       synth.speak(u);
     });
   }
+  /* Safari spielt Ton nur, wenn er direkt beim Antippen startet. Darum beim ersten Antippen
+     den Spieler mit einem Hauch Stille freischalten; danach darf er auch später starten. */
+  var free = false, viaCtx = false, ctx = null, node = null;
+  function silence() { return URL.createObjectURL(new Blob([wav(new Float32Array(1100), 1)], { type: 'audio/wav' })); }
+  function unlock() {
+    if (viaCtx) { if (!ctx) ctx = new AC(); if (ctx.state !== 'running') ctx.resume(); }
+    if (free || !player.paused) return;
+    free = true; player.src = silence();
+    var p = player.play(); if (p) p.catch(function (e) { if (e.name === 'NotAllowedError') free = false; });
+  }
+  document.addEventListener('click', unlock, true);
   function playBuf(a) {
     stop(); var my = token;
     return new Promise(function (ok) {
-      var url = URL.createObjectURL(new Blob([a.buf], { type: a.type }));
+      var url = URL.createObjectURL(new Blob([a.buf], { type: a.type })), done = false;
+      function end(v) { if (done) return; done = true; URL.revokeObjectURL(url); ok(v); }
+      function other(e) {  // zweiter Weg, falls der normale Spieler nicht will
+        if (done || my !== token) return end(false);
+        done = true; URL.revokeObjectURL(url); viaCtx = true;
+        playCtx(a, my).then(ok, function (e2) { UI.toast('No se pudo reproducir la grabación (' + ((e && e.name) || 'audio') + ', ' + ((e2 && e2.name) || 'error') + ').'); ok(false); });
+      }
+      if (viaCtx) return other();
+      player.onended = function () { end(my === token); };
+      player.onerror = function () { other(player.error && { name: 'MediaError ' + player.error.code }); };
       player.src = url;
-      player.onended = player.onerror = function () { URL.revokeObjectURL(url); ok(my === token); };
-      player.play().catch(function () { ok(false); });
+      player.play().catch(function (e) { if (e.name === 'AbortError') end(false); else other(e); });
+    });
+  }
+  function playCtx(a, my) {
+    if (!ctx) ctx = new AC();
+    var go = ctx.state === 'running' ? Promise.resolve() : Promise.race([ctx.resume(), new Promise(function (ok, no) { setTimeout(function () { no({ name: 'bloqueado' }); }, 1500); })]);
+    return go.then(function () { return new Promise(function (ok, no) { ctx.decodeAudioData(a.buf.slice(0), ok, no); }); }).then(function (b) {
+      if (my !== token) return false;
+      return new Promise(function (ok) { node = ctx.createBufferSource(); node.buffer = b; node.connect(ctx.destination); node.onended = function () { ok(my === token); }; node.start(); });
     });
   }
   function rec(key) { return DB.get('audio', key).then(function (a) { return a && playBuf(a); }); }
@@ -78,16 +105,20 @@ var Sound = (function () {
         src.buffer = a; src.connect(off.destination); src.start();
         return new Promise(function (ok) { off.oncomplete = function (e) { ok(e.renderedBuffer); }; off.startRendering(); });
       }).then(function (r) {
-        var x = r.getChannelData(0), max = 0, i, o = new DataView(new ArrayBuffer(44 + x.length * 2));
+        var x = r.getChannelData(0), max = 0, i;
         for (i = 0; i < x.length; i++) max = Math.max(max, Math.abs(x[i]));
-        var gain = max > 0.01 ? Math.min(8, 0.9 / max) : 1;
-        function str(p, t) { for (var j = 0; j < t.length; j++) o.setUint8(p + j, t.charCodeAt(j)); }
-        str(0, 'RIFF'); o.setUint32(4, 36 + x.length * 2, true); str(8, 'WAVEfmt '); o.setUint32(16, 16, true); o.setUint16(20, 1, true); o.setUint16(22, 1, true);
-        o.setUint32(24, 22050, true); o.setUint32(28, 44100, true); o.setUint16(32, 2, true); o.setUint16(34, 16, true); str(36, 'data'); o.setUint32(40, x.length * 2, true);
-        for (i = 0; i < x.length; i++) o.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x[i] * gain)) * 32767, true);
-        return { type: 'audio/wav', buf: o.buffer };
+        if (max < 0.002) throw { name: 'Silencio' };
+        return { type: 'audio/wav', buf: wav(x, max > 0.01 ? Math.min(8, 0.9 / max) : 1) };
       });
     });
+  }
+  function wav(x, gain) {
+    var i, o = new DataView(new ArrayBuffer(44 + x.length * 2));
+    function str(p, t) { for (var j = 0; j < t.length; j++) o.setUint8(p + j, t.charCodeAt(j)); }
+    str(0, 'RIFF'); o.setUint32(4, 36 + x.length * 2, true); str(8, 'WAVEfmt '); o.setUint32(16, 16, true); o.setUint16(20, 1, true); o.setUint16(22, 1, true);
+    o.setUint32(24, 22050, true); o.setUint32(28, 44100, true); o.setUint16(32, 2, true); o.setUint16(34, 16, true); str(36, 'data'); o.setUint32(40, x.length * 2, true);
+    for (i = 0; i < x.length; i++) o.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x[i] * gain)) * 32767, true);
+    return o.buffer;
   }
   function save(key, a) { return DB.put('audio', key, a).then(function () { S.rec[key] = true; }); }
   function remove(key) { return DB.del('audio', key).then(function () { delete S.rec[key]; }); }

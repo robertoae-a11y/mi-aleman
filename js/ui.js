@@ -68,7 +68,7 @@ var Rec = (function () {
       (now ? '' : '<label class="round" aria-label="Usar un archivo de audio">' + icon('up') + '<input type="file" accept="audio/*,.m4a,.mp3,.wav" data-recfile="' + esc(key) + '"></label>') + '</div></div>';
   }
   function redraw(key) { document.querySelectorAll('.rec').forEach(function (e) { if (e.dataset.rec === key) e.outerHTML = box(key, e.dataset.title); }); }
-  function denied(e) { UI.toast(e && e.name === 'NotAllowedError' ? 'El micrófono no tiene permiso.' : 'No se pudo grabar.'); }
+  function denied(e) { UI.toast(e && e.name === 'NotAllowedError' ? 'El micrófono no tiene permiso.' : e && e.name === 'Silencio' ? 'No se oyó nada. Revisá el micrófono y probá otra vez.' : 'No se pudo grabar (' + ((e && e.name) || 'error') + ').'); }
   UI.on({
     rec: function (d) {
       if (busy) return Sound.finish();
